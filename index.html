@@ -6,6 +6,10 @@
 <title>Análisis NBA 2026-27</title>
 <meta name="theme-color" content="#14213D">
 <link rel="icon" href="https://a.espncdn.com/i/teamlogos/leagues/500/nba.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<meta name="apple-mobile-web-app-title" content="Análisis NBA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -35,6 +39,11 @@ header.top{background:var(--ink);color:#fff;position:sticky;top:0;z-index:20}
 nav.tabs{display:flex;gap:2px;margin-left:auto}
 nav.tabs a{color:#C9D2E3;text-decoration:none;font-family:var(--cond);font-size:17px;font-weight:600;padding:7px 12px;border-radius:6px}
 nav.tabs a.on{color:#fff;background:rgba(255,255,255,.12);box-shadow:inset 0 -3px 0 var(--maple)}
+.reload{display:flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;border-radius:8px;height:34px;padding:0 10px;font:600 14px var(--cond,inherit);cursor:pointer}
+.reload svg{width:18px;height:18px}
+.reload:focus-visible{outline:2px solid var(--maple);outline-offset:2px}
+.reload.spin svg{animation:rot .8s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
 .who{display:flex;align-items:center;gap:8px;font-size:13px;color:#C9D2E3}
 .who img{width:28px;height:28px;border-radius:50%}
 .court{height:5px;background:repeating-linear-gradient(90deg,var(--maple) 0 38px,#C9934F 38px 40px)}
@@ -198,6 +207,8 @@ ul.plain li{display:flex;justify-content:space-between;align-items:center;paddin
 nav.bottom{display:none}
 @media (max-width:760px){
   nav.tabs{display:none}
+  .reload{margin-left:auto}
+  .reload span{display:none}
   .topin{padding:9px 14px}
   .who span{display:none}
   main{padding:14px 12px 100px}
@@ -221,6 +232,7 @@ nav.bottom{display:none}
   <div class="topin">
     <a class="brand" href="#/hoy"><img src="https://a.espncdn.com/i/teamlogos/leagues/500/nba.png" alt="NBA"><b>Análisis NBA</b><span>2026-27</span></a>
     <nav class="tabs" id="tabs"></nav>
+    <button class="reload" id="reloadBtn" type="button" title="Recargar la app" aria-label="Recargar la app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 4v5h-5"/></svg><span>Recargar</span></button>
     <div class="who" id="who"></div>
   </div>
   <div class="court"></div>
@@ -233,7 +245,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, onSnapshot, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.1.0';
 const OWNER = 'alonso.osunamaruri@gmail.com';
 const firebaseConfig = {
   apiKey: "AIzaSyDQVtDA9lRw0-NGnfQI_ODKFhYysCHeDuk",
@@ -836,6 +848,15 @@ window.__nbaSubir = async man => {
   return { ok: true, fecha: data.fecha, partidos: data.partidos.length, len: b64.length };
 };
 window.__APP_VERSION = APP_VERSION;
+// Recargar: trae la versión más nueva de la página y de los datos (útil desde la pantalla de inicio del iPhone)
+const hardReload = () => { const b = document.getElementById('reloadBtn'); if (b) b.classList.add('spin'); location.replace(location.pathname + '?r=' + Date.now() + location.hash); };
+document.getElementById('reloadBtn')?.addEventListener('click', hardReload);
+// Si la app estuvo en segundo plano más de 15 minutos, se recarga sola al volver
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (hiddenAt && Date.now() - hiddenAt > 15 * 60 * 1000) hardReload();
+});
 </script>
 </body>
 </html>
